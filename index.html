@@ -1,0 +1,669 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101820">
+
+<title>VÊNIX SAFE ROUTE | MARIS 2026</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --bg:#101820;
+  --panel:#192630;
+  --panel2:#223541;
+  --orange:#ff8a24;
+  --green:#20b879;
+  --yellow:#f4c542;
+  --red:#ef5350;
+  --text:#f4f7fa;
+  --muted:#a8b7c2;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+header {
+  background:#101820;
+  border-bottom:2px solid var(--orange);
+  padding:17px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo {
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  background:var(--orange);
+  color:#101820;
+  display:grid;
+  place-items:center;
+  font-size:23px;
+  font-weight:900;
+}
+
+.brand h1 {
+  font-size:19px;
+  letter-spacing:1px;
+}
+
+.brand p {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:5px;
+}
+
+.status {
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+}
+
+.container {
+  max-width:1450px;
+  margin:auto;
+  padding:18px;
+}
+
+.intro {
+  margin-bottom:16px;
+}
+
+.intro h2 {
+  font-size:21px;
+  margin-bottom:7px;
+}
+
+.intro p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+
+.search-panel {
+  background:var(--panel);
+  border:1px solid #30434f;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:16px;
+}
+
+.search-panel label {
+  display:block;
+  font-size:13px;
+  margin-bottom:9px;
+  font-weight:bold;
+}
+
+.search-row {
+  display:flex;
+  gap:9px;
+}
+
+input {
+  flex:1;
+  min-width:0;
+  padding:14px;
+  border:1px solid #526572;
+  background:#101820;
+  color:white;
+  border-radius:8px;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus {
+  border-color:var(--orange);
+}
+
+button {
+  border:none;
+  border-radius:8px;
+  padding:13px 16px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:13px;
+}
+
+.search-btn {
+  background:var(--orange);
+  color:#101820;
+}
+
+.gps-btn {
+  background:#314654;
+  color:white;
+  margin-top:10px;
+}
+
+button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.content {
+  display:grid;
+  grid-template-columns: minmax(0,1fr) 310px;
+  gap:16px;
+}
+
+.map-card {
+  background:var(--panel);
+  border:1px solid #30434f;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.map-heading {
+  padding:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.map-heading h3 {
+  font-size:15px;
+}
+
+.map-heading span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+#map {
+  width:100%;
+  height:590px;
+  background:#dce3e7;
+  z-index:1;
+}
+
+.side {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid #30434f;
+  border-radius:12px;
+  padding:16px;
+}
+
+.card h3 {
+  font-size:15px;
+  margin-bottom:14px;
+}
+
+.legend-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:13px 0;
+  font-size:13px;
+}
+
+.dot {
+  width:13px;
+  height:13px;
+  border-radius:50%;
+}
+
+.green {background:var(--green)}
+.yellow {background:var(--yellow)}
+.red {background:var(--red)}
+
+.info {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+.detail {
+  background:var(--panel2);
+  padding:13px;
+  border-radius:8px;
+  margin-top:10px;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.detail strong {
+  color:var(--orange);
+}
+
+.warning {
+  border-left:3px solid var(--yellow);
+  background:#302e20;
+  padding:12px;
+  margin-top:12px;
+  font-size:11px;
+  color:#f3e4b2;
+  line-height:1.6;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:22px 10px;
+  line-height:1.7;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius:9px;
+}
+
+@media(max-width:850px) {
+  .content {
+    grid-template-columns:1fr;
+  }
+
+  #map {
+    height:440px;
+  }
+}
+
+@media(max-width:520px) {
+  header {
+    padding:13px;
+  }
+
+  .brand h1 {
+    font-size:15px;
+  }
+
+  .logo {
+    width:42px;
+    height:42px;
+  }
+
+  .container {
+    padding:12px;
+  }
+
+  .search-row {
+    flex-direction:column;
+  }
+
+  .search-btn {
+    width:100%;
+  }
+
+  #map {
+    height:390px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">V</div>
+    <div>
+      <h1>VÊNIX SAFE ROUTE</h1>
+      <p>MARIS 2026 · SEGURANÇA E MOBILIDADE</p>
+    </div>
+  </div>
+  <div class="status">● SISTEMA ONLINE</div>
+</header>
+
+<main class="container">
+
+  <section class="intro">
+    <h2>Central de Inteligência de Rotas</h2>
+    <p>
+      Consulte destinos, visualize o mapa e acompanhe informações
+      preventivas para motoristas de aplicativo, táxis e entregas.
+    </p>
+  </section>
+
+  <section class="search-panel">
+    <label for="address">PESQUISAR ENDEREÇO OU DESTINO</label>
+
+    <div class="search-row">
+      <input
+        id="address"
+        type="search"
+        placeholder="Digite um endereço, bairro ou cidade..."
+      >
+
+      <button class="search-btn" id="searchButton"
+      onclick="searchAddress()">
+        PESQUISAR
+      </button>
+    </div>
+
+    <button class="gps-btn" id="gpsButton"
+    onclick="getLocation()">
+      ⌖ USAR MINHA LOCALIZAÇÃO
+    </button>
+  </section>
+
+  <section class="content">
+
+    <div class="map-card">
+      <div class="map-heading">
+        <h3>Mapa interativo de Brasília e Entorno</h3>
+        <span>VÊNIX SAFE ROUTE</span>
+      </div>
+
+      <div id="map"></div>
+    </div>
+
+    <aside class="side">
+
+      <div class="card">
+        <h3>Legenda de atenção</h3>
+
+        <div class="legend-item">
+          <span class="dot green"></span>
+          <span>Verde — área tranquila</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="dot yellow"></span>
+          <span>Amarelo — atenção moderada</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="dot red"></span>
+          <span>Vermelho — atenção elevada</span>
+        </div>
+
+        <p class="info">
+          As cores representam níveis de atenção que deverão
+          ser calculados com dados verificados e atualizados.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Informações da região</h3>
+
+        <div id="details" class="detail">
+          <strong>Área selecionada</strong><br>
+          Nenhum destino selecionado.<br><br>
+          Pesquise um endereço ou clique no mapa.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Central de alertas</h3>
+
+        <div class="detail">
+          <strong>Monitoramento preventivo</strong>
+          <p class="info">
+            Aguardando integração com a base de dados
+            de ocorrências e alertas oficiais.
+          </p>
+        </div>
+
+        <div class="warning">
+          ATENÇÃO: este painel é uma versão inicial.
+          Não representa monitoramento policial em tempo real
+          nem garante a segurança de qualquer rota.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Sobre o sistema</h3>
+        <p class="info">
+          VÊNIX SAFE ROUTE MARIS 2026<br>
+          Plataforma de apoio à decisão e prevenção
+          para motoristas profissionais.
+        </p>
+      </div>
+
+    </aside>
+  </section>
+
+</main>
+
+<footer>
+  VÊNIX SAFE ROUTE · MARIS 2026<br>
+  Tecnologia para prevenção e mobilidade inteligente.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+// MAPA INICIAL: BRASÍLIA - DISTRITO FEDERAL
+
+const map = L.map("map").setView(
+  [-15.7939, -47.8828],
+  11
+);
+
+L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom:19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }
+).addTo(map);
+
+// CAMADA RESERVADA PARA ÁREAS COM DADOS VERIFICADOS
+
+const riskLayer = L.layerGroup().addTo(map);
+
+// MARCADOR DO DESTINO PESQUISADO
+
+let destinationMarker = null;
+let currentMarker = null;
+
+const details = document.getElementById("details");
+
+function showDetails(title, text) {
+  details.replaceChildren();
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+
+  const description = document.createElement("p");
+  description.className = "info";
+  description.style.marginTop = "8px";
+  description.textContent = text;
+
+  details.append(heading, description);
+}
+
+// CLIQUE NO MAPA
+
+map.on("click", function(event) {
+  const lat = event.latlng.lat;
+  const lng = event.latlng.lng;
+
+  showDetails(
+    "Ponto selecionado",
+    "Latitude: " + lat.toFixed(6) +
+    " | Longitude: " + lng.toFixed(6) +
+    ". Não há classificação de risco validada para este ponto."
+  );
+});
+
+// PESQUISA DE ENDEREÇO
+
+async function searchAddress() {
+  const input = document.getElementById("address");
+  const button = document.getElementById("searchButton");
+  const query = input.value.trim();
+
+  if (!query) {
+    alert("Digite um endereço para pesquisar.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "PESQUISANDO...";
+
+  try {
+    const url =
+      "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=" +
+      encodeURIComponent(query);
+
+    const response = await fetch(url, {
+      headers: {
+        "Accept":"application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Falha na pesquisa de endereço.");
+    }
+
+    const results = await response.json();
+
+    if (!results.length) {
+      alert("Endereço não encontrado. Tente informar outro endereço.");
+      return;
+    }
+
+    const place = results[0];
+    const lat = Number(place.lat);
+    const lng = Number(place.lon);
+
+    map.setView([lat, lng], 16);
+
+    if (destinationMarker) {
+      map.removeLayer(destinationMarker);
+    }
+
+    destinationMarker = L.marker([lat, lng])
+      .addTo(map)
+      .bindPopup(
+        "<b>Destino pesquisado</b><br>" +
+        "VÊNIX SAFE ROUTE"
+      )
+      .openPopup();
+
+    showDetails(
+      "Destino encontrado",
+      place.display_name +
+      ". Classificação de risco ainda não disponível."
+    );
+
+  } catch (error) {
+    alert(
+      "Não foi possível pesquisar agora. " +
+      "Verifique sua conexão e tente novamente."
+    );
+
+    console.error(error);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "PESQUISAR";
+  }
+}
+
+// GPS DO MOTORISTA
+
+function getLocation() {
+  if (!navigator.geolocation) {
+    alert("Seu navegador não oferece suporte ao GPS.");
+    return;
+  }
+
+  const button = document.getElementById("gpsButton");
+
+  button.disabled = true;
+  button.textContent = "LOCALIZANDO...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      map.setView([lat, lng], 16);
+
+      if (currentMarker) {
+        map.removeLayer(currentMarker);
+      }
+
+      currentMarker = L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup("<b>Sua localização atual</b>")
+        .openPopup();
+
+      showDetails(
+        "Localização do motorista",
+        "GPS localizado com sucesso. Latitude: " +
+        lat.toFixed(6) +
+        " | Longitude: " +
+        lng.toFixed(6) +
+        ". Nenhuma classificação de risco foi recebida."
+      );
+
+      button.disabled = false;
+      button.textContent = "⌖ USAR MINHA LOCALIZAÇÃO";
+    },
+
+    function(error) {
+      let message = "Não foi possível obter a localização.";
+
+      if (error.code === 1) {
+        message = "Permita o acesso à localização nas configurações do navegador.";
+      } else if (error.code === 2) {
+        message = "Sinal de localização indisponível.";
+      } else if (error.code === 3) {
+        message = "Tempo esgotado ao tentar obter a localização.";
+      }
+
+      alert(message);
+
+      button.disabled = false;
+      button.textContent = "⌖ USAR MINHA LOCALIZAÇÃO";
+    },
+
+    {
+      enableHighAccuracy:true,
+      timeout:15000,
+      maximumAge:10000
+    }
+  );
+}
+
+// PESQUISA TAMBÉM AO PRESSIONAR ENTER
+
+document.getElementById("address").addEventListener(
+  "keydown",
+  function(event) {
+    if (event.key === "Enter") {
+      searchAddress();
+    }
+  }
+);
+
+</script>
+
+</body>
+</html>
